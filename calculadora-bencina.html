@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Gasto en Bencina</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            color: #555;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            background-color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .unit {
+            color: #888;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 15px;
+            display: none;
+            color: white;
+        }
+
+        .result.show {
+            display: block;
+            animation: slideIn 0.4s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result h2 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+            margin-top: 10px;
+            padding-top: 15px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .result-label {
+            font-weight: 500;
+        }
+
+        .result-value {
+            font-weight: 600;
+        }
+
+        .formula {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-size: 14px;
+        }
+
+        .formula h3 {
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 12px;
+        }
+
+        .formula-line {
+            color: #555;
+            margin: 8px 0;
+            font-family: 'Courier New', monospace;
+            background: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+        }
+
+        .factor-value {
+            color: #667eea;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚗 Calculadora de Gasto en Bencina</h1>
+        
+        <div class="input-group">
+            <label for="distancia">Distancia Recorrida</label>
+            <input type="number" id="distancia" step="0.1" placeholder="Ej: 39">
+            <div class="unit">Kilómetros (km)</div>
+        </div>
+
+        <div class="input-group">
+            <label for="rendimiento">Rendimiento del Vehículo</label>
+            <input type="number" id="rendimiento" step="0.1" placeholder="Ej: 7.6">
+            <div class="unit">Kilómetros por litro (km/L)</div>
+        </div>
+
+        <div class="input-group">
+            <label for="peso">Peso del Auto</label>
+            <select id="peso" onchange="updateFactor()">
+                <option value="1.0">Liviano (sin carga extra)</option>
+                <option value="1.15">Pesado (carga moderada)</option>
+                <option value="1.30">Muy Pesado (carga completa)</option>
+            </select>
+            <div class="unit">Afecta el consumo de combustible</div>
+        </div>
+
+        <div class="input-group">
+            <label for="precio">Precio de la Bencina</label>
+            <input type="number" id="precio" step="1" placeholder="Ej: 1179">
+            <div class="unit">Pesos chilenos por litro (CLP/L)</div>
+        </div>
+
+        <div class="formula">
+            <h3>📐 Fórmula de Cálculo</h3>
+            <div class="formula-line">
+                Factor de peso: <span class="factor-value" id="factorDisplay">1.0</span>x
+            </div>
+            <div class="formula-line">
+                Rendimiento real = Rendimiento ÷ Factor peso
+            </div>
+            <div class="formula-line">
+                Litros = Distancia ÷ Rendimiento real
+            </div>
+            <div class="formula-line">
+                Costo = Litros × Precio
+            </div>
+        </div>
+
+        <button onclick="calcular()">Calcular Gasto</button>
+
+        <div class="result" id="resultado">
+            <h2>📊 Resultados</h2>
+            <div class="result-item">
+                <span class="result-label">Litros consumidos:</span>
+                <span class="result-value" id="litros">-</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Costo total:</span>
+                <span class="result-value" id="costo">-</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateFactor() {
+            const factorPeso = parseFloat(document.getElementById('peso').value);
+            document.getElementById('factorDisplay').textContent = factorPeso.toFixed(2);
+        }
+
+        function calcular() {
+            // Obtener valores de los inputs
+            const distancia = parseFloat(document.getElementById('distancia').value);
+            const rendimiento = parseFloat(document.getElementById('rendimiento').value);
+            const precio = parseFloat(document.getElementById('precio').value);
+            const factorPeso = parseFloat(document.getElementById('peso').value);
+
+            // Validar que los valores sean positivos
+            if (!distancia || !rendimiento || !precio || 
+                distancia <= 0 || rendimiento <= 0 || precio <= 0) {
+                alert('Por favor, ingrese valores válidos mayores a cero en todos los campos.');
+                return;
+            }
+
+            // Calcular litros consumidos (ajustado por el peso)
+            const rendimientoReal = rendimiento / factorPeso;
+            const litrosConsumidos = distancia / rendimientoReal;
+
+            // Calcular costo total
+            const costoTotal = litrosConsumidos * precio;
+
+            // Mostrar resultados
+            document.getElementById('litros').textContent = litrosConsumidos.toFixed(2) + ' L';
+            document.getElementById('costo').textContent = '$' + costoTotal.toFixed(0) + ' CLP';
+            
+            // Mostrar la sección de resultados con animación
+            const resultadoDiv = document.getElementById('resultado');
+            resultadoDiv.classList.add('show');
+        }
+
+        // Permitir calcular con Enter
+        document.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                calcular();
+            }
+        });
+    </script>
+</body>
+</html>
